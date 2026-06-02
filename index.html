@@ -757,13 +757,20 @@
         /* Server Controls */
         .player-options-bar {
             display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: rgba(255,255,255,0.03);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .server-switches-row {
+            display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 16px;
-            background: rgba(255,255,255,0.03);
-            padding: 12px 18px;
-            border-radius: 12px;
+            gap: 12px;
         }
 
         .server-switches {
@@ -807,6 +814,116 @@
             font-size: 0.9rem;
             font-weight: 700;
             color: var(--apple-accent);
+        }
+
+        /* Custom Server Override Layout */
+        .custom-override-container {
+            width: 100%;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .custom-override-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--apple-text-secondary);
+        }
+
+        .custom-override-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .custom-override-input {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: var(--glass-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .custom-override-btn {
+            background: rgba(255,255,255,0.08);
+            border: var(--glass-border);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .custom-override-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* DNS Helper & Diagnostics Box */
+        .diagnostic-helper-box {
+            background: rgba(255, 179, 0, 0.05);
+            border: 1px solid rgba(255, 179, 0, 0.15);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .diagnostic-trigger-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .diagnostic-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffb300;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .diagnostic-chevron {
+            font-size: 0.95rem;
+            color: #ffb300;
+            transition: transform 0.3s;
+        }
+
+        .diagnostic-details {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 179, 0, 0.1);
+            font-size: 0.85rem;
+            color: var(--apple-text-secondary);
+            line-height: 1.6;
+        }
+
+        .dns-steps-list {
+            margin-left: 18px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .dns-badge {
+            background: rgba(255, 179, 0, 0.15);
+            color: #ffb300;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: 700;
         }
 
         /* Episode List Section */
@@ -1146,21 +1263,58 @@
                     <h2 id="details-anime-title" style="font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px;">Anime Loading...</h2>
                     
                     <div class="player-viewport">
-                        <!-- Removed restrictive sandbox attribute to allow player initialization scripts to resolve without exception -->
                         <iframe id="main-iframe-player" src="" allowfullscreen></iframe>
                     </div>
 
                     <!-- Server controls and active episode state -->
                     <div class="player-options-bar">
-                        <div class="server-switches">
-                            <span class="server-label">Servers</span>
-                            <button class="server-btn active" id="srv-vidsrc" onclick="switchServer('vidsrc')">Server 1 (VidSrc.to)</button>
-                            <button class="server-btn" id="srv-embedsu" onclick="switchServer('embedsu')">Server 2 (Embed.su)</button>
-                            <button class="server-btn" id="srv-vidsrcin" onclick="switchServer('vidsrcin')">Server 3 (VidSrc.in)</button>
-                            <button class="server-btn" id="srv-vidsrcxyz" onclick="switchServer('vidsrcxyz')">Server 4 (VidSrc.xyz)</button>
-                            <button class="server-btn" id="srv-autoembed" onclick="switchServer('autoembed')">Server 5 (AutoEmbed)</button>
+                        <div class="server-switches-row">
+                            <div class="server-switches">
+                                <span class="server-label">Mirror Servers</span>
+                                <button class="server-btn active" id="srv-vidsrc_pm" onclick="switchServer('vidsrc_pm')">S1 (vidsrc.pm)</button>
+                                <button class="server-btn" id="srv-embedsu" onclick="switchServer('embedsu')">S2 (embed.su)</button>
+                                <button class="server-btn" id="srv-vidsrc_net" onclick="switchServer('vidsrc_net')">S3 (vidsrc.net)</button>
+                                <button class="server-btn" id="srv-vidsrc_io" onclick="switchServer('vidsrc_io')">S4 (vidsrc.io)</button>
+                                <button class="server-btn" id="srv-vidsrc_cc" onclick="switchServer('vidsrc_cc')">S5 (vidsrc.cc)</button>
+                                <button class="server-btn" id="srv-autoembed" onclick="switchServer('autoembed')">S6 (autoembed)</button>
+                            </div>
+                            <div class="current-ep-label" id="active-episode-text">Playing Episode 1</div>
                         </div>
-                        <div class="current-ep-label" id="active-episode-text">Playing Episode 1</div>
+
+                        <!-- Power-user Custom URL Bypass Selector -->
+                        <div class="custom-override-container">
+                            <div class="custom-override-header">
+                                <span>🔧 Player URL Custom Override (Bypass any block instantly)</span>
+                                <span id="custom-status" style="color: #2ecc71;"></span>
+                            </div>
+                            <div class="custom-override-input-row">
+                                <input type="text" id="custom-player-url" class="custom-override-input" placeholder="Example: https://your-favorite-player.com/embed/{id}/{ep}">
+                                <button class="custom-override-btn" onclick="applyCustomPlayerOverride()">Inject Player</button>
+                                <button class="custom-override-btn" style="background: rgba(255, 71, 87, 0.1); color: var(--apple-accent);" onclick="resetPlayerOverride()">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stream Diagnostics & DNS Help Section -->
+                    <div class="diagnostic-helper-box">
+                        <div class="diagnostic-trigger-row" onclick="toggleDiagnostics()">
+                            <span class="diagnostic-title">⚡ Having issues loading the stream? (ISP/DNS Bypass Guide)</span>
+                            <span class="diagnostic-chevron" id="diag-chevron">▼</span>
+                        </div>
+                        <div class="diagnostic-details" id="diag-details">
+                            <p>If you see a black screen or "IP could not be found" (DNS Error) on all servers, it means your Internet Service Provider (ISP) is actively blocking standard streaming addresses. You can bypass this instantly by changing your DNS settings:</p>
+                            <ul class="dns-steps-list">
+                                <li><strong>Option A: Switch Mirror:</strong> Try clicking through all server buttons above. Different mirrors use different domains to bypass active locks.</li>
+                                <li><strong>Option B: Quick DNS Fix (Highly Recommended):</strong> Switch your computer or phone's DNS to Cloudflare or Google. It takes 15 seconds, speeds up your internet, and bypasses all blocks.</li>
+                                <li style="margin-left: 12px; margin-top: 4px;">
+                                    ☁️ Cloudflare DNS: Primary <span class="dns-badge">1.1.1.1</span> | Secondary <span class="dns-badge">1.0.0.1</span>
+                                </li>
+                                <li style="margin-left: 12px;">
+                                    🔍 Google DNS: Primary <span class="dns-badge">8.8.8.8</span> | Secondary <span class="dns-badge">8.8.4.4</span>
+                                </li>
+                                <li><strong>Option C: Browser Settings:</strong> Open your browser settings, search for <strong>"Secure DNS"</strong> or <strong>"Use Secure DNS"</strong>, enable it, and select <strong>Cloudflare (1.1.1.1)</strong> from the dropdown. Refresh this page to stream immediately!</li>
+                            </ul>
+                        </div>
                     </div>
 
                     <!-- Synopsis text -->
@@ -1268,13 +1422,14 @@
         let activeCategory = 'trending';
         let currentAnimeId = null;
         let activeEpisode = 1;
-        let activeServer = 'vidsrc'; // Default set back to vidsrc.to (the most popular anime provider)
+        let activeServer = 'vidsrc_pm'; // default to high stability vidsrc.pm mirror
         let currentPage = 1;
         let activeGenre = 0;
         let searchTimeout = null;
         let searchActive = false;
         let selectedAnimeDetails = null;
         let displayedEpisodesCount = 100;
+        let customPlayerPattern = '';
 
         // User Data Sync States (stored locally / synced to worker backend)
         let userData = {
@@ -1283,12 +1438,13 @@
             notes: {}      // Map of mal_id -> notes array
         };
 
-        // Popular High-quality Anime Embed APIs mapped to MyAnimeList (MAL) ID
+        // Highly-stable mirrors targeting MAL (MyAnimeList) IDs directly
         const embeds = {
-            vidsrc: (id, ep) => `https://vidsrc.to/embed/anime/${id}/${ep}`,
+            vidsrc_pm: (id, ep) => `https://vidsrc.pm/embed/anime/${id}/${ep}`,
             embedsu: (id, ep) => `https://embed.su/embed/anime/${id}/${ep}`,
-            vidsrcin: (id, ep) => `https://vidsrc.in/embed/anime/${id}/${ep}`,
-            vidsrcxyz: (id, ep) => `https://vidsrc.xyz/embed/anime/${id}/${ep}`,
+            vidsrc_net: (id, ep) => `https://vidsrc.net/embed/anime/${id}/${ep}`,
+            vidsrc_io: (id, ep) => `https://vidsrc.io/embed/anime/${id}/${ep}`,
+            vidsrc_cc: (id, ep) => `https://vidsrc.cc/v3/embed/anime/${id}/${ep}`,
             autoembed: (id, ep) => `https://player.autoembed.cc/embed/anime/${id}/${ep}`
         };
 
@@ -1624,15 +1780,76 @@
         function loadActiveVideoPlayer() {
             if (!currentAnimeId) return;
             const iframe = document.getElementById('main-iframe-player');
-            const targetUrl = embeds[activeServer](currentAnimeId, activeEpisode);
-            iframe.src = targetUrl;
+            
+            // If custom player pattern is active, inject mal_id and episode dynamically
+            if (customPlayerPattern) {
+                let formattedUrl = customPlayerPattern
+                    .replace('{id}', currentAnimeId)
+                    .replace('{ep}', activeEpisode);
+                iframe.src = formattedUrl;
+            } else {
+                const targetUrl = embeds[activeServer](currentAnimeId, activeEpisode);
+                iframe.src = targetUrl;
+            }
         }
 
         function switchServer(serverKey) {
             activeServer = serverKey;
+            // Clear custom override if they switch back to official servers
+            customPlayerPattern = '';
+            document.getElementById('custom-player-url').value = '';
+            document.getElementById('custom-status').textContent = '';
+
             document.querySelectorAll('.server-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`srv-${serverKey}`).classList.add('active');
             loadActiveVideoPlayer();
+        }
+
+        // --- Custom Stream Injection Engine ---
+        function applyCustomPlayerOverride() {
+            const inputVal = document.getElementById('custom-player-url').value.trim();
+            if (!inputVal) {
+                showTemporaryMessage("Please input a valid custom URL pattern first!", true);
+                return;
+            }
+
+            if (!inputVal.includes('{id}') && !inputVal.includes('{ep}')) {
+                showTemporaryMessage("Your pattern should contain {id} and {ep} placeholders!", true);
+                return;
+            }
+
+            customPlayerPattern = inputVal;
+            localStorage.setItem('kynime_custom_player_override', inputVal);
+            
+            // Visually deselect active preset server buttons
+            document.querySelectorAll('.server-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById('custom-status').textContent = "✓ Override Connected!";
+            loadActiveVideoPlayer();
+            showTemporaryMessage("Custom player route injected!");
+        }
+
+        function resetPlayerOverride() {
+            customPlayerPattern = '';
+            localStorage.removeItem('kynime_custom_player_override');
+            document.getElementById('custom-player-url').value = '';
+            document.getElementById('custom-status').textContent = '';
+            
+            // Re-enable preset Server 1
+            switchServer('vidsrc_pm');
+        }
+
+        // --- Stream Diagnostics & DNS Help panel ---
+        function toggleDiagnostics() {
+            const details = document.getElementById('diag-details');
+            const chevron = document.getElementById('diag-chevron');
+            if (details.style.display === 'block') {
+                details.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                details.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+            }
         }
 
         // --- Interaction Buttons & Synchronization State Logic ---
@@ -1844,6 +2061,16 @@
             const end = localStorage.getItem('kynime_sync_endpoint');
             if (key) document.getElementById('sync-passkey').value = key;
             if (end) document.getElementById('sync-endpoint').value = end;
+
+            // Load Custom Player Override pattern if saved
+            const savedOverride = localStorage.getItem('kynime_custom_player_override');
+            if (savedOverride) {
+                customPlayerPattern = savedOverride;
+                document.getElementById('custom-player-url').value = savedOverride;
+                document.getElementById('custom-status').textContent = "✓ Override Active!";
+                // De-highlight standard servers
+                document.querySelectorAll('.server-btn').forEach(btn => btn.classList.remove('active'));
+            }
         }
 
         function saveLocalUserData() {
