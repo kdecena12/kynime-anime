@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kynime - Premium Anime Streaming Hub</title>
-    
-    <!-- Link to your uploaded custom image as the site's default favicon shortcut -->
     <link rel="icon" type="image/jpeg" href="image_3cef9f.jpg">
     
     <!-- Modern Premium Dark Glassmorphic Styles -->
@@ -1207,7 +1205,6 @@
     <!-- Main Navigation Header -->
     <header id="main-header">
         <div class="logo-area" onclick="navigateToHome()">
-            <!-- Uses your newly uploaded luxury image asset directly as branding -->
             <img class="logo-favicon" src="image_3cef9f.jpg" alt="Kynime Logo" onerror="this.src='https://img.icons8.com/fluency/96/anime.png'">
             <span class="logo-text">KYNIME</span>
         </div>
@@ -1300,12 +1297,12 @@
                         <div class="server-switches-row">
                             <div class="server-switches">
                                 <span class="server-label">Mirror Servers</span>
-                                <button class="server-btn active" id="srv-vidsrc_pm" onclick="switchServer('vidsrc_pm')">S1 (vidsrc.pm)</button>
-                                <button class="server-btn" id="srv-embedsu" onclick="switchServer('embedsu')">S2 (embed.su)</button>
-                                <button class="server-btn" id="srv-vidsrc_net" onclick="switchServer('vidsrc_net')">S3 (vidsrc.net)</button>
-                                <button class="server-btn" id="srv-vidsrc_io" onclick="switchServer('vidsrc_io')">S4 (vidsrc.io)</button>
-                                <button class="server-btn" id="srv-vidsrc_cc" onclick="switchServer('vidsrc_cc')">S5 (vidsrc.cc)</button>
-                                <button class="server-btn" id="srv-autoembed" onclick="switchServer('autoembed')">S6 (autoembed)</button>
+                                <button class="server-btn active" id="srv-vidsrc" onclick="switchServer('vidsrc')">Server 1 (VidSrc TMDB)</button>
+                                <button class="server-btn" id="srv-embedsu" onclick="switchServer('embedsu')">Server 2 (EmbedSu TMDB)</button>
+                                <button class="server-btn" id="srv-vidsrc_cc" onclick="switchServer('vidsrc_cc')">Server 3 (VidSrc.cc TMDB)</button>
+                                <button class="server-btn" id="srv-vidsrc_pm" onclick="switchServer('vidsrc_pm')">Server 4 (VidSrc MAL)</button>
+                                <button class="server-btn" id="srv-embedsu_mal" onclick="switchServer('embedsu_mal')">Server 5 (EmbedSu MAL)</button>
+                                <button class="server-btn" id="srv-autoembed" onclick="switchServer('autoembed')">Server 6 (AutoEmbed)</button>
                             </div>
                             
                             <!-- Absolute fail-safe popout streaming launcher bypass -->
@@ -1316,6 +1313,7 @@
                         
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
                             <div class="current-ep-label" id="active-episode-text">Playing Episode 1</div>
+                            <div id="matching-status-badge" style="font-size: 0.8rem; color: #2ecc71; font-weight: 700;">Matching HD database...</div>
                         </div>
 
                         <!-- Power-user Custom URL Bypass Selector -->
@@ -1455,11 +1453,15 @@
     <script>
         document.getElementById('year-holder').textContent = new Date().getFullYear();
 
+        // TMDB Core Keys (reused from your previous movie configuration)
+        const TMDB_API_KEY = '37cfd353813f6318e3c1187e6b7899e3';
+
         // App States
         let activeCategory = 'trending';
-        let currentAnimeId = null;
+        let currentAnimeId = null; // MAL ID
+        let currentTmdbId = null;  // Dynamic mapped TMDB Show/Movie ID
         let activeEpisode = 1;
-        let activeServer = 'vidsrc_pm'; // default to high stability vidsrc.pm mirror
+        let activeServer = 'vidsrc'; // Default to ultra-stable VidSrc TMDB TV server
         let currentPage = 1;
         let activeGenre = 0;
         let searchTimeout = null;
@@ -1475,14 +1477,17 @@
             notes: {}      // Map of mal_id -> notes array
         };
 
-        // Highly-stable mirrors targeting MAL (MyAnimeList) IDs directly
+        // Popular High-quality Dynamic Streaming Engine mappings
         const embeds = {
-            vidsrc_pm: (id, ep) => `https://vidsrc.pm/embed/anime/${id}/${ep}`,
-            embedsu: (id, ep) => `https://embed.su/embed/anime/${id}/${ep}`,
-            vidsrc_net: (id, ep) => `https://vidsrc.net/embed/anime/${id}/${ep}`,
-            vidsrc_io: (id, ep) => `https://vidsrc.io/embed/anime/${id}/${ep}`,
-            vidsrc_cc: (id, ep) => `https://vidsrc.cc/v3/embed/anime/${id}/${ep}`,
-            autoembed: (id, ep) => `https://player.autoembed.cc/embed/anime/${id}/${ep}`
+            // TMDB-Based Servers (Extremely stable, fast CDN speeds)
+            vidsrc: (tmdbId, malId, ep) => tmdbId ? `https://vidsrc.to/embed/tv/${tmdbId}/1/${ep}` : `https://vidsrc.to/embed/anime/${malId}/${ep}`,
+            embedsu: (tmdbId, malId, ep) => tmdbId ? `https://embed.su/embed/tv/${tmdbId}/1/${ep}` : `https://embed.su/embed/anime/${malId}/${ep}`,
+            vidsrc_cc: (tmdbId, malId, ep) => tmdbId ? `https://vidsrc.cc/v3/embed/tv/${tmdbId}/1/${ep}` : `https://vidsrc.cc/v3/embed/anime/${malId}/${ep}`,
+            
+            // MAL-Based Direct Backup Servers
+            vidsrc_pm: (tmdbId, malId, ep) => `https://vidsrc.pm/embed/anime/${malId}/${ep}`,
+            embedsu_mal: (tmdbId, malId, ep) => `https://embed.su/embed/anime/${malId}/${ep}`,
+            autoembed: (tmdbId, malId, ep) => `https://player.autoembed.cc/embed/anime/${malId}/${ep}`
         };
 
         window.onload = function() {
@@ -1507,13 +1512,10 @@
         };
 
         // --- Core Data Fetching via Jikan API ---
-        
-        // Dynamic staggering sleep helper to respect Jikan's public rate limit (3 req/s)
         const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
         async function fetchCarouselFeatured() {
             try {
-                // Fetch the seasonal anime for the banner
                 const response = await fetch('https://api.jikan.moe/v4/seasons/now?limit=5');
                 const resData = await response.json();
                 if (resData.data && resData.data.length > 0) {
@@ -1527,7 +1529,6 @@
             }
         }
 
-        // Beautiful default fallback using your uploaded custom premium image asset
         function renderBackupCarousel() {
             const container = document.getElementById('carousel-container');
             container.innerHTML = `
@@ -1735,6 +1736,43 @@
             document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
         }
 
+        // --- Hybrid TMDB Database Matchmaker ---
+        async function fetchMatchingTmdbId(animeTitle, animeType) {
+            currentTmdbId = null; // Clear previous state
+            const statusBadge = document.getElementById('matching-status-badge');
+            statusBadge.textContent = "Syncing with high-speed video servers...";
+            statusBadge.style.color = "#ffb300";
+
+            try {
+                // Determine search collection based on MAL classification (Movie vs TV Series)
+                const isMovie = (animeType && animeType.toLowerCase().includes('movie'));
+                const searchType = isMovie ? 'movie' : 'tv';
+                
+                const searchUrl = `https://api.themoviedb.org/3/search/${searchType}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(animeTitle)}`;
+                const response = await fetch(searchUrl);
+                const data = await response.json();
+
+                if (data.results && data.results.length > 0) {
+                    currentTmdbId = data.results[0].id;
+                    statusBadge.textContent = "✓ High-definition server fully synced";
+                    statusBadge.style.color = "#2ecc71";
+                    console.log(`Matched MAL anime with TMDB ${searchType} ID: ${currentTmdbId}`);
+                } else {
+                    // Fallback search with simplified query if there is no direct hit
+                    const simplifiedTitle = animeTitle.split(':')[0].split('(')[0].trim();
+                    if (simplifiedTitle !== animeTitle) {
+                        return await fetchMatchingTmdbId(simplifiedTitle, animeType);
+                    }
+                    statusBadge.textContent = "Using direct MAL backup routes";
+                    statusBadge.style.color = "#a4a4aa";
+                }
+            } catch (err) {
+                console.error("TMDB background matching failed:", err);
+                statusBadge.textContent = "Direct MAL backup active";
+                statusBadge.style.color = "#a4a4aa";
+            }
+        }
+
         // --- Details panel and Streaming logic ---
 
         async function loadAnimeDetails(malId) {
@@ -1762,8 +1800,13 @@
                     const anime = resData.data;
                     selectedAnimeDetails = anime; // Save metadata object
                     
+                    const animeTitle = anime.title_english || anime.title;
+
+                    // Execute Background Mapping Concurrently to resolve video servers instantly
+                    await fetchMatchingTmdbId(animeTitle, anime.type);
+
                     // Populate Details Layout
-                    document.getElementById('details-anime-title').textContent = anime.title_english || anime.title;
+                    document.getElementById('details-anime-title').textContent = animeTitle;
                     document.getElementById('details-poster-img').src = anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url;
                     document.getElementById('details-synopsis').textContent = anime.synopsis || "No official summary synced yet.";
                     
@@ -1842,7 +1885,7 @@
                     .replace('{id}', currentAnimeId)
                     .replace('{ep}', activeEpisode);
             }
-            return embeds[activeServer](currentAnimeId, activeEpisode);
+            return embeds[activeServer](currentTmdbId, currentAnimeId, activeEpisode);
         }
 
         function loadActiveVideoPlayer() {
@@ -1905,7 +1948,7 @@
             document.getElementById('custom-status').textContent = '';
             
             // Re-enable preset Server 1
-            switchServer('vidsrc_pm');
+            switchServer('vidsrc');
         }
 
         // --- Stream Diagnostics & DNS Help panel ---
